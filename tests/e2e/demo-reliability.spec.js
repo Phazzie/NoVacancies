@@ -163,7 +163,7 @@ test.describe('SvelteKit route + playthrough reliability', () => {
 		await page.goto('/');
 		await expectPathname(page, '/');
 		await expect(page.locator('.home-page')).toBeVisible();
-		await expect(page.getByRole('button', { name: 'Begin Statement' })).toBeVisible();
+		await expect(page.getByRole('button', { name: 'Unlock Room 6' })).toBeVisible();
 		await expect(page.locator('.story-brief')).toBeVisible();
 		await expect(page.getByTestId('home-readiness')).toBeVisible();
 		await expect(page.getByTestId('home-readiness-summary')).toBeVisible();
@@ -175,15 +175,15 @@ test.describe('SvelteKit route + playthrough reliability', () => {
 
 		await page.goto('/settings');
 		await expectPathname(page, '/settings');
-		await expect(page.getByRole('heading', { level: 2, name: 'Preferences' })).toBeVisible();
+		await expect(page.getByRole('heading', { level: 2, name: 'Settings' })).toBeVisible();
 
 		await page.goto('/play');
 		await expectPathname(page, '/play');
-		await expect(page.getByRole('heading', { level: 2, name: 'Consumer Statement' })).toBeVisible();
+		await expect(page.getByRole('heading', { level: 2, name: 'Room 6' })).toBeVisible();
 		if (HAS_XAI_KEY) {
 			const modePill = page.getByTestId('mode-pill');
 			if ((await modePill.count()) > 0) {
-				await expect(modePill).toContainText(/AI-written record/i);
+				await expect(modePill).toContainText(/AI-written/i);
 				await expect(page.locator('.choice-btn').first()).toBeVisible({ timeout: 20000 });
 			} else {
 				await expect(page.locator('.error-banner')).toContainText(/provider|grok|xai|something went wrong/i);
@@ -194,12 +194,12 @@ test.describe('SvelteKit route + playthrough reliability', () => {
 
 		await page.goto('/debug');
 		await expectPathname(page, '/debug');
-		await expect(page.getByRole('heading', { level: 2, name: 'Audit Log' })).toBeVisible();
+		await expect(page.getByRole('heading', { level: 2, name: 'Debug' })).toBeVisible();
 
 		await page.goto('/ending');
 		await expectPathname(page, '/ending');
-		await expect(page.getByRole('heading', { level: 2, name: 'Final Report' })).toBeVisible();
-		await expect(page.getByRole('link', { name: /Audit log/i })).toBeVisible();
+		await expect(page.getByRole('heading', { level: 2, name: 'Checkout' })).toBeVisible();
+		await expect(page.getByRole('link', { name: /Debug log/i })).toBeVisible();
 	});
 
 	test('settings no longer exposes Static Story toggle', async ({ page }) => {
@@ -213,7 +213,7 @@ test.describe('SvelteKit route + playthrough reliability', () => {
 		if (HAS_XAI_KEY) {
 			const modePill = page.getByTestId('mode-pill');
 			if ((await modePill.count()) > 0) {
-				await expect(modePill).toContainText('AI-written record');
+				await expect(modePill).toContainText('AI-written');
 			} else {
 				await expect(page.locator('.error-banner')).toContainText(/provider|grok|xai|something went wrong/i);
 			}
@@ -222,7 +222,7 @@ test.describe('SvelteKit route + playthrough reliability', () => {
 
 	test('debug page supports manual test entry', async ({ page }) => {
 		await page.goto('/debug');
-		await expect(page.getByRole('heading', { level: 2, name: 'Audit Log' })).toBeVisible();
+		await expect(page.getByRole('heading', { level: 2, name: 'Debug' })).toBeVisible();
 		await expect(page.getByTestId('debug-ready')).toHaveText('ready');
 		await page.getByRole('button', { name: 'Add Test Entry' }).click();
 		await expect(page.locator('.debug-log-item').first()).toBeVisible();

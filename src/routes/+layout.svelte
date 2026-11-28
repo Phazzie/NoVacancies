@@ -3,7 +3,7 @@
 	import { browser } from '$app/environment';
 	import { page } from '$app/stores';
 	import '../app.css';
-	import '../bureau.css';
+	import '../motel.css';
 	import { registerPwaServiceWorker } from '$lib/client/pwa';
 	import { getSafeActiveStoryCartridge } from '$lib/stories';
 	import { selectStoryPresentation } from '$lib/stories/selectors';
@@ -14,9 +14,10 @@
 	export let data: LayoutData;
 
 	const activeStory = getSafeActiveStoryCartridge();
-	// The file header names No Vacancies' subject only when that cartridge is active.
-	const fileSubject = activeStory?.id === 'no-vacancies' ? 'Sydney, 44' : (activeStory?.title ?? 'unknown');
 	const shellStoryTitle = activeStory?.title ?? 'Story Configuration Blocked';
+	const isNoVacancies = activeStory?.id === 'no-vacancies';
+	// The sign's "NO" is its own tube so it can flicker; other cartridges get a plain sign.
+	const signTitle = isNoVacancies ? 'Vacancies' : shellStoryTitle;
 	const shellPresentation = selectStoryPresentation(activeStory, {
 		metaDescription:
 			'The selected story cartridge could not be loaded. Check the demo readiness panel for configuration details.',
@@ -28,13 +29,13 @@
 		storyBriefItems: ['Check Story Selection in settings to resolve cartridge configuration.']
 	});
 
-	// Nav labels stay in the bureau's vocabulary; the route names are what tests and links rely on.
+	// Nav items are the room's key tags; route names are what tests and links rely on.
 	const navItems = [
-		{ href: '/', index: '§1', label: 'Summary' },
-		{ href: '/play', index: '§2', label: 'Statement' },
-		{ href: '/ending', index: '§3', label: 'Final Report' },
-		{ href: '/builder', index: '§4', label: 'Builder' },
-		{ href: '/settings', index: '§5', label: 'Preferences' }
+		{ href: '/', tag: '0', label: 'The Door' },
+		{ href: '/play', tag: '6', label: 'Room 6' },
+		{ href: '/ending', tag: '11', label: 'Checkout' },
+		{ href: '/builder', tag: 'B', label: 'Builder' },
+		{ href: '/settings', tag: 'S', label: 'Settings' }
 	];
 
 	// Track the last pathname we sent a pageview for to avoid double-firing on initial load.
@@ -74,26 +75,36 @@
 
 <div class="app-shell">
 	<a class="skip-link" href="#page-content">Skip to content</a>
-	<header class="bu-masthead">
-		<a class="bu-masthead-top" href="/">
-			<span class="bu-bureau-name">Bureau of Uncredited Labor <em>{shellStoryTitle}</em></span>
-			<span class="bu-file-meta">Consumer Disclosure · File No. NV-0647 · Subject: {fileSubject}</span>
+	<header class="mo-sign-row">
+		<a class="mo-sign" href="/" aria-label="{shellStoryTitle}, home">
+			<span class="mo-sign-neon" aria-hidden="true">
+				{#if isNoVacancies}<span class="mo-sign-no">No</span>{/if}
+				<span class="mo-sign-word">{signTitle}</span>
+			</span>
+			<span class="mo-letterboard" aria-hidden="true">
+				{#if isNoVacancies}
+					<span>Daily $65</span><span>Checkout 11 AM</span><span>No refunds</span>
+				{:else}
+					<span>{shellPresentation.shellKicker}</span>
+				{/if}
+			</span>
 		</a>
-		<nav class="route-nav" aria-label="Primary navigation">
-			{#each navItems as item}
+		<nav class="route-nav mo-keyrack" aria-label="Primary navigation">
+			{#each navItems as item, index}
 				<a
 					href={item.href}
+					class="mo-fob mo-fob-{index}"
 					class:active={$page.url.pathname === item.href}
 					aria-current={$page.url.pathname === item.href ? 'page' : undefined}
 				>
-					<span class="route-index">{item.index}</span>
+					<span class="mo-fob-tag" aria-hidden="true">{item.tag}</span>
 					<span>{item.label}</span>
 				</a>
 			{/each}
 			{#if $page.url.pathname === '/debug'}
-				<a href="/debug" class:active={true} aria-current="page">
-					<span class="route-index">§6</span>
-					<span>Audit Log</span>
+				<a href="/debug" class="mo-fob mo-fob-5 active" aria-current="page">
+					<span class="mo-fob-tag" aria-hidden="true">D</span>
+					<span>Debug</span>
 				</a>
 			{/if}
 			{#if data.sessionUser}

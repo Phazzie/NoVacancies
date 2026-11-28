@@ -1,5 +1,15 @@
 # PROGRESS — No Vacancies
 
+## Update (2026-11-28): back to the motel
+
+Trizzy said the Bureau redesign "took the soul out of the app" and that it worked better as a run-down motel like the people would live in. So it's rebuilt as Room 6, keeping every fix from PR #102.
+
+- **The world:** the room itself. A neon sign with a NO that keeps going out, key tags for nav, the house rules screwed to the door with Sydney's ballpoint notes ("Registered: 1. Sleeping here: 4."), the guest register, a CRT for the scene image, the motel notepad for the prose, a pink carbon guest folio that tallies the story threads, and a checkout slip stamped by ending type.
+- **Honest score:** 8/10. It feels lived-in again and every line is from canon. It loses points because Builder, Settings and Debug are still the plain dark UI under the sign.
+- **Weakest part:** the folio's thread tallies are mostly empty dashes early in a run. That's accurate, but quiet.
+- **Gates:** lint, check 0/0, smoke, narrative 119/119, unit 210, demo-reliability E2E 15 (+1 live skipped), flows E2E 6. Two rounds of screenshots at laptop and phone size, 0 console errors and no overflow. Round 1 fixed stretched nav tags on phone, a wrapped folio header, a coffee ring over the letterhead, and blank zero rows. Round 2 was clean.
+- **Vercel:** still blocked. Only this project fails ("Resource provisioning failed" before the build starts), while other projects on the same Hobby team deploy fine. I set framework to SvelteKit (it was blank) and the function defaults to standard memory in iad1. Changing the build machine needs a team owner, so the fix is Trizzy switching **Build Machine → Standard** in Project Settings → Build and Deployment.
+
 ## Morning report (2026-11-27)
 
 **Status: code done; preview blocked.** Everything is committed on `claude/project-thread-q83f8k` (PR #102, merged to main on 27 Nov). The one Definition-of-Done line that fails is **"deployed to a private preview link that you opened and verified"**. Every Vercel deploy on this project fails with "Resource provisioning failed" before the build starts. That includes a plain redeploy of the current production build, so it is not this branch's code.

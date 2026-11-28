@@ -2,13 +2,13 @@
 
 No Vacancies is an interactive narrative game about invisible labor and relationship load-bearing.
 
-The player-facing pages are dressed as Sydney's consumer credit report from the "Bureau of Uncredited Labor": every payment on the file went through, and none of it was reported under her name. Home is the disclosure, Play is the consumer statement (choices are responses, story threads are account balances), and Ending is the final report.
+The player-facing pages are set in Room 6 of a run-down daily-rate motel, the place these people actually live. Home is the back of the room door: the laminated house rules with Sydney's ballpoint notes, the guest register (everyone in the room, all paid by Sydney), and a sticky note with the room key. Play is the room itself: the scene image on a bolted-down CRT, the prose on the motel notepad, choices as key tags (keys 1/2/3), lessons slipped under the door, and story threads tallied on a pink carbon guest folio. Ending is the checkout slip, stamped.
 
 ## What's Still Rough
 
 - No live preview: every Vercel deployment on this project (including a plain redeploy of the current production build) fails with "Resource provisioning failed" before the build starts. This is account/project-side, not a code failure. See `GRUDGES.md`.
 - A real playthrough needs `XAI_API_KEY`. Without it `/play` shows the "File frozen" error state by design (hard-fail mode).
-- Builder, Preferences and Audit Log still use the older dark styling. They are framed as the "bureau terminal" but were not redesigned.
+- Builder, Settings and Debug keep the older dark styling under the motel sign; they were not redesigned.
 - The Sourcery check on PR #102 flags FSL-licensed `@sentry/cli` packages already in the dependency tree; that's an owner decision.
 
 ## Current Stack
