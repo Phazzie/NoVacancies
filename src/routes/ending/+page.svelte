@@ -6,7 +6,7 @@
 	import type { PageData } from './$types';
 	import { getSafeActiveStoryCartridge } from '$lib/stories';
 
-	// Final statuses and the consumer block are No Vacancies copy; other cartridges show stats only.
+	// Checkout statuses and guest lines are No Vacancies copy; other cartridges show stats only.
 	const isNoVacancies = getSafeActiveStoryCartridge()?.id === 'no-vacancies';
 
 	export let data: PageData;
@@ -39,37 +39,37 @@
 		shareUrl = `${typeof window !== 'undefined' ? window.location.origin : ''}/ending?${params.toString()}`;
 	}
 
-	// Each ending type read as a final account status. Lines mirror the ending guidance in
-	// stories/no-vacancies/prompts.ts so the report says what the story meant.
-	const FINAL_STATUS: Record<string, { status: string; line: string; stamp: string; stampSmall: string }> = {
+	// Each ending read as what the front desk writes on the checkout slip. Lines mirror the
+	// ending guidance in stories/no-vacancies/prompts.ts so the slip says what the story meant.
+	const CHECKOUT: Record<string, { status: string; line: string; stamp: string; stampSmall: string }> = {
 		loop: {
-			status: 'Revolving. Balance carried forward.',
+			status: 'Staying over. Same room, same rate.',
 			line: 'Nothing changes. She just loses the excuse that it might.',
-			stamp: 'Renewed daily',
-			stampSmall: 'Same room, same terms'
+			stamp: 'Extended',
+			stampSmall: 'One more night'
 		},
 		shift: {
-			status: 'Dispute accepted. New charges posted.',
+			status: 'House rules changed. New charges posted.',
 			line: 'One boundary lands, then the room starts looking for a new loophole.',
-			stamp: 'Partial credit',
-			stampSmall: 'Pending review'
+			stamp: 'Rate adjusted',
+			stampSmall: 'Pending'
 		},
 		exit: {
-			status: 'Closed by consumer. Balance transferred to consumer.',
+			status: 'Checked out. Took the bill with her.',
 			line: 'She leaves this room and carries the bill, the withdrawal, and the silence with her.',
-			stamp: 'Account closed',
-			stampSmall: 'Debt follows the consumer'
+			stamp: 'Checked out',
+			stampSmall: 'Balance follows guest'
 		},
 		rare: {
-			status: 'Acknowledged by co-signer. Reverts within 24 hours.',
+			status: 'He said it out loud. Once.',
 			line: 'He names the damage once, then backslides before sunset.',
-			stamp: 'Acknowledged',
-			stampSmall: 'Once. On record.'
+			stamp: 'Noted',
+			stampSmall: 'Resets tomorrow'
 		}
 	};
 
 	$: finalStatus =
-		activeEnding && isNoVacancies ? (FINAL_STATUS[activeEnding.endingType] ?? null) : null;
+		activeEnding && isNoVacancies ? (CHECKOUT[activeEnding.endingType] ?? null) : null;
 
 	function formatDuration(ms: number): string {
 		const seconds = Math.round(ms / 1000);
@@ -101,99 +101,76 @@
 	}
 </script>
 
-<section class="bu-paper">
+<section class="mo-checkout-page">
 	{#if !activeEnding}
-		<div>
-			<header class="bu-doc-head">
-				<div>
-					<p class="bu-doc-kicker">File No. NV-0647 · No closing entry</p>
-					<h2 class="bu-doc-title">Final Report</h2>
-					<p class="bu-doc-sub">
-						This file has not been closed yet. Finish a statement and the bureau will print one.
-					</p>
-				</div>
-			</header>
-			<div class="bu-statement-actions">
-				<a class="bu-btn bu-btn-primary" href="/play">Go to statement</a>
-				<a class="bu-btn" href="/debug">Audit log</a>
+		<div class="mo-slip">
+			<p class="mo-slip-head">{isNoVacancies ? 'No Vacancies Motor Inn' : 'Checkout'}</p>
+			<h2 class="mo-slip-title">Checkout</h2>
+			<p class="mo-slip-line">Nobody has checked out yet. Finish a stay and the desk will print the slip.</p>
+			<div class="mo-actions">
+				<a class="mo-key-btn" href="/play">Back to the room</a>
+				<a class="mo-link-btn" href="/debug">Debug log</a>
 			</div>
 		</div>
 	{:else}
-		<div>
-			<header class="bu-doc-head">
-				<div>
-					<p class="bu-doc-kicker">File No. NV-0647 · Closing entry</p>
-					<h2 class="bu-doc-title">Final Report</h2>
-					<p class="bu-doc-sub">What the file shows when the bureau stops taking statements.</p>
-				</div>
-				{#if isNoVacancies}
-					<div class="bu-doc-ids">
-						<span>Consumer: Sydney, 44</span>
-						<span>Address: same motel room</span>
-					</div>
-				{/if}
-			</header>
+		<div class="mo-slip">
+			<p class="mo-slip-head">{isNoVacancies ? 'No Vacancies Motor Inn' : 'Checkout'}</p>
+			{#if isNoVacancies}
+				<p class="mo-slip-sub">Daily rate · Checkout 11:00 AM · No refunds</p>
+			{/if}
+			<h2 class="mo-slip-title">Checkout</h2>
 
-			<div class="bu-final-status">
-				<div>
-					<p class="bu-final-label">Account status</p>
-					<p class="ending-title">{activeEnding.endingType}</p>
-					{#if finalStatus}
-						<p class="bu-final-meaning">{finalStatus.status}</p>
-						<p class="bu-final-line">{finalStatus.line}</p>
-					{/if}
-				</div>
+			<dl class="mo-slip-rows">
+				{#if isNoVacancies}
+					<div><dt>Room</dt><dd>6</dd></div>
+					<div><dt>Guest</dt><dd>Sydney, 44</dd></div>
+				{/if}
+				<div><dt>Scenes</dt><dd>{activeEnding.stats.sceneCount}</dd></div>
+				<div><dt>Notes under the door</dt><dd>{activeEnding.stats.lessonsCount}</dd></div>
+				<div><dt>Time in the room</dt><dd>{formatDuration(activeEnding.stats.durationMs)}</dd></div>
+				{#if isNoVacancies}
+					<div><dt>Paid by guest</dt><dd>All of it</dd></div>
+					<div class="mo-slip-total"><dt>Credit to guest</dt><dd>$0.00</dd></div>
+				{/if}
+			</dl>
+
+			<div class="mo-slip-status">
+				<p class="mo-slip-label">Ending</p>
+				<p class="ending-title">{activeEnding.endingType}</p>
 				{#if finalStatus}
-					<p class="bu-stamp bu-final-stamp" aria-hidden="true">
+					<p class="mo-slip-meaning">{finalStatus.status}</p>
+					<p class="mo-slip-line">{finalStatus.line}</p>
+				{/if}
+				{#if finalStatus}
+					<p class="mo-stamp" aria-hidden="true">
 						{finalStatus.stamp}
 						<small>{finalStatus.stampSmall}</small>
 					</p>
 				{/if}
 			</div>
-
-			<section class="bu-section" aria-labelledby="final-activity">
-				<h3 class="bu-section-head" id="final-activity">Activity this period</h3>
-				<dl class="bu-fields">
-					<div>
-						<dt>Statements filed</dt>
-						<dd>{activeEnding.stats.sceneCount}</dd>
-					</div>
-					<div>
-						<dt>Bureau remarks</dt>
-						<dd>{activeEnding.stats.lessonsCount}</dd>
-					</div>
-					<div>
-						<dt>Time on file</dt>
-						<dd>{formatDuration(activeEnding.stats.durationMs)}</dd>
-					</div>
-					<div>
-						<dt>Credit earned</dt>
-						<dd>None reported</dd>
-					</div>
-				</dl>
-			</section>
+			<p class="mo-slip-thanks" aria-hidden="true">{isNoVacancies ? 'Thank you for staying with us' : ''}</p>
 		</div>
-		<div class="bu-statement-actions">
-			<button class="bu-btn bu-btn-primary" on:click={playAgain}>Open a new period</button>
-			<button class="bu-btn" on:click={copyShareUrl}>
-				{#if shareCopied}Link copied{:else}Request a copy (share){/if}
+		<div class="mo-actions mo-actions-center">
+			<button class="mo-key-btn" on:click={playAgain}>Book another night</button>
+			<button class="mo-link-btn" on:click={copyShareUrl}>
+				{#if shareCopied}Link copied{:else}Copy the receipt (share){/if}
 			</button>
 			{#if ending}
-				<a class="bu-btn" href="/play">Back to statement</a>
+				<a class="mo-link-btn" href="/play">Back to the room</a>
 			{/if}
-			<a class="bu-btn" href="/debug">Audit log</a>
+			<a class="mo-link-btn" href="/debug">Debug log</a>
 		</div>
 		{#if shareFailed}
-			<p class="share-status-error">The bureau could not reach your clipboard. Copy the link below:</p>
+			<p class="share-status-error">Couldn't reach your clipboard. Copy the link below:</p>
 		{/if}
 		{#if shareUrlVisible}
 			<div class="share-fallback">
-				<p class="share-fallback-label">Shareable copy of this report:</p>
+				<p class="share-fallback-label">Shareable copy of this receipt:</p>
 				<input
 					class="share-fallback-input"
 					type="text"
 					readonly
-					aria-label="Shareable report link"
+					aria-label="Shareable receipt link"
 					value={shareUrl}
 					on:click={(e) => (e.currentTarget as HTMLInputElement).select()}
 				/>

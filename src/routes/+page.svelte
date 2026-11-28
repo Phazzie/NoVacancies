@@ -51,8 +51,6 @@
 		]
 	});
 	const isNoVacancies = activeStory?.id === 'no-vacancies';
-	// The story's own voice-ceiling lines double as the bureau's remarks: real lines, not filler.
-	const remarks = isNoVacancies ? (activeStory?.voice.voiceCeilingLines ?? []).slice(0, 6) : [];
 	let readiness: ReadinessPayload | null = null;
 	let readinessError = '';
 	let readinessLoading = false;
@@ -91,155 +89,132 @@
 	}
 </script>
 
-<div class="home-page">
-	<article class="bu-paper home-report" aria-labelledby="report-title">
-		<header class="bu-doc-head">
-			<div>
-				<p class="bu-doc-kicker">Consumer disclosure · Prepared for the consumer</p>
-				<h1 class="bu-doc-title" id="report-title">{homeStoryTitle}</h1>
-				<p class="bu-doc-sub">{presentation.homeTagline}</p>
-			</div>
-			<div class="bu-doc-ids">
-				<span>File No. NV-0647</span>
-				<span>Pulled 6:47 AM</span>
-				<span>Page 1 of 1</span>
-			</div>
-		</header>
+<div class="home-page mo-home">
+	<header class="mo-page-head">
+		<p class="mo-kicker">{isNoVacancies ? 'Room 6 · back of the door' : presentation.homeKicker}</p>
+		<h1 class="mo-title">{homeStoryTitle}</h1>
+		<p class="mo-sub">{presentation.homeTagline}</p>
+	</header>
 
+	<div class="mo-home-grid">
 		{#if isNoVacancies}
-			<p class="bu-stamp bu-stamp-float" aria-hidden="true">
-				Paid in full
-				<small>Credited to: someone else</small>
-			</p>
+			<!-- The laminated notice every motel screws to the door. Printed rules are the motel's;
+			     the ballpoint notes are what the room actually runs on, taken from story canon. -->
+			<article class="mo-notice" aria-labelledby="notice-title">
+				<span class="mo-screw mo-screw-tl" aria-hidden="true"></span>
+				<span class="mo-screw mo-screw-tr" aria-hidden="true"></span>
+				<span class="mo-screw mo-screw-bl" aria-hidden="true"></span>
+				<span class="mo-screw mo-screw-br" aria-hidden="true"></span>
+				<h2 class="mo-notice-title" id="notice-title">Notice to guests</h2>
+				<p class="mo-notice-sub">Room 6 · Please read before you unpack</p>
+				<ol class="mo-rules">
+					<li>
+						<span class="mo-rule">Daily rate $65.00, payable at the front desk by 11:00 AM.</span>
+						<span class="mo-pen">$47 on hand. Clock says 6:47.</span>
+					</li>
+					<li>
+						<span class="mo-rule">Registered guests only.</span>
+						<span class="mo-pen">Registered: 1. Sleeping here: 4.</span>
+					</li>
+					<li>
+						<span class="mo-rule">Quiet hours 10 PM to 8 AM.</span>
+						<span class="mo-pen">Trina wakes up hourly for snack cakes.</span>
+					</li>
+					<li>
+						<span class="mo-rule">No illegal substances on the premises.</span>
+						<span class="mo-pen">Everybody in here is using. She's the only one paying rent.</span>
+					</li>
+					<li>
+						<span class="mo-rule">Housekeeping available on request.</span>
+						<span class="mo-pen">She is housekeeping.</span>
+					</li>
+					<li>
+						<span class="mo-rule mo-rule-struck">Management is not responsible for lost items.</span>
+						<span class="mo-pen">Lost this week: credit for all of it.</span>
+					</li>
+					<li>
+						<span class="mo-rule">No refunds.</span>
+						<span class="mo-pen">The bill got paid, but respect is still in collections.</span>
+					</li>
+				</ol>
+				<p class="mo-notice-foot">Thank you for staying with us. — Management</p>
+			</article>
 
-			<section class="bu-section" aria-labelledby="sec-personal">
-				<h2 class="bu-section-head" id="sec-personal">Personal information <span>§1</span></h2>
-				<dl class="bu-fields">
-					<div><dt>Consumer</dt><dd>SYDNEY</dd></div>
-					<div><dt>Age</dt><dd>44</dd></div>
-					<div><dt>Current address</dt><dd>Same motel room. Renewed daily.</dd></div>
-					<div><dt>Employer</dt><dd>Self. 3 to 5 phones. Not verified.</dd></div>
-					<div><dt>Also known as</dt><dd>"The one who handles it"</dd></div>
-					<div><dt>Dependents claimed</dt><dd>0 (actual: 3)</dd></div>
-					<div><dt>Drug screen</dt><dd>Positive. So is everyone in the room. Hers is the only one that pays rent.</dd></div>
-				</dl>
+			<section class="mo-register" aria-labelledby="register-title">
+				<h2 class="mo-register-title" id="register-title">Guest register · Room 6</h2>
+				<table class="mo-register-table">
+					<thead>
+						<tr>
+							<th scope="col">Guest</th>
+							<th scope="col">Paid by</th>
+							<th scope="col">Desk notes</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr>
+							<td data-label="Guest">Sydney, 44</td>
+							<td data-label="Paid by">Sydney</td>
+							<td data-label="Desk notes">Up first. Three to five phones going.</td>
+						</tr>
+						<tr>
+							<td data-label="Guest">Oswaldo</td>
+							<td data-label="Paid by">Sydney</td>
+							<td data-label="Desk notes">Asleep. Rides five miles for strangers.</td>
+						</tr>
+						<tr>
+							<td data-label="Guest">Trina</td>
+							<td data-label="Paid by">Sydney</td>
+							<td data-label="Desk notes">On the floor. Hit six hundred, forgot who opened the door.</td>
+						</tr>
+						<tr>
+							<td data-label="Guest">Dex</td>
+							<td data-label="Paid by">Sydney, in secrets</td>
+							<td data-label="Desk notes">Visitor. Repeats everything he hears.</td>
+						</tr>
+					</tbody>
+				</table>
+				<p class="mo-register-foot">Room registered to: Sydney. Thanked by: nobody.</p>
 			</section>
-
-			<section class="bu-section" aria-labelledby="sec-score">
-				<h2 class="bu-section-head" id="sec-score">Credit score <span>§2</span></h2>
-				<div class="bu-score">
-					<p class="bu-score-number">N/A</p>
-					<div>
-						<p class="bu-score-reason">Score unavailable: not enough credit history in consumer's own name.</p>
-						<p class="bu-score-note">
-							Every payment on this file went through. None of it was reported under her name.
-						</p>
-						<div class="bu-score-scale" aria-hidden="true"></div>
-						<div class="bu-score-scale-labels" aria-hidden="true"><span>300</span><span>850</span></div>
-					</div>
-				</div>
-			</section>
-
-			<section class="bu-section" aria-labelledby="sec-accounts">
-				<h2 class="bu-section-head" id="sec-accounts">Accounts <span>§3 · 4 open</span></h2>
-				<div class="bu-table-wrap">
-					<table class="bu-table bu-table-stack">
-						<thead>
-							<tr>
-								<th scope="col">Account</th>
-								<th scope="col">Terms</th>
-								<th scope="col">Paid by</th>
-								<th scope="col">Credited to</th>
-								<th scope="col">Status</th>
-							</tr>
-						</thead>
-						<tbody>
-							<tr>
-								<td data-label="Account">Motel room, daily rate</td>
-								<td data-label="Terms">$65 due by 11:00 AM. $47 on hand.</td>
-								<td data-label="Paid by">Sydney</td>
-								<td data-label="Credited to" class="bu-credited-other">The room</td>
-								<td data-label="Status"><span class="bu-status bu-status-bad">$18 short</span></td>
-							</tr>
-							<tr>
-								<td data-label="Account">Oswaldo (boyfriend)</td>
-								<td data-label="Terms">Rent, food, smokes, patience</td>
-								<td data-label="Paid by">Sydney</td>
-								<td data-label="Credited to" class="bu-credited-other">Oswaldo</td>
-								<td data-label="Status"><span class="bu-status bu-status-dim">Current (asleep)</span></td>
-							</tr>
-							<tr>
-								<td data-label="Account">Trina (crashed on floor)</td>
-								<td data-label="Terms">Referral money fronted; she hit six hundred</td>
-								<td data-label="Paid by">Sydney</td>
-								<td data-label="Credited to" class="bu-credited-other">Trina</td>
-								<td data-label="Status"><span class="bu-status bu-status-warn">Forgotten</span></td>
-							</tr>
-							<tr>
-								<td data-label="Account">Dex ("friend")</td>
-								<td data-label="Terms">Listens, agrees, relays</td>
-								<td data-label="Paid by">Sydney, in confidences</td>
-								<td data-label="Credited to" class="bu-credited-other">Whoever Dex talks to next</td>
-								<td data-label="Status"><span class="bu-status bu-status-bad">Disputed</span></td>
-							</tr>
-						</tbody>
-					</table>
-				</div>
-			</section>
-
-			{#if remarks.length}
-				<section class="bu-section" aria-labelledby="sec-remarks">
-					<h2 class="bu-section-head" id="sec-remarks">Bureau remarks <span>§4</span></h2>
-					<ol class="bu-remarks">
-						{#each remarks as line}
-							<li>{line}</li>
-						{/each}
-					</ol>
-				</section>
-			{/if}
 		{:else}
-			<section class="bu-section">
-				<p class="bu-doc-sub">{presentation.homeSupportCopy}</p>
+			<section class="mo-register">
+				<p class="mo-sub">{presentation.homeSupportCopy}</p>
 			</section>
 		{/if}
 
-		<section class="bu-section story-brief" aria-labelledby="sec-statement">
-			<h2 class="bu-section-head" id="sec-statement">Consumer statement <span>§5 · optional</span></h2>
-			<div class="bu-statement">
-				<p class="bu-statement-prompt">
-					You have the right to add a statement to your file. The bureau will not read it, but it
-					will keep it on record.
-				</p>
-				<ul class="bu-fine">
-					{#if isNoVacancies}
-						<li>Each turn, the AI writes one scene of Sydney's morning. You answer with one of three responses (keys 1, 2, 3).</li>
-						<li>Every response moves a balance: who she sees clearly, what she stops paying for, how tired she gets.</li>
-						<li>The file closes one of four ways. Most of them still bill her.</li>
-					{:else}
-						{#each presentation.storyBriefItems as item}
-							<li>{item}</li>
-						{/each}
-					{/if}
-				</ul>
-				<div class="bu-statement-actions">
-					<button class="bu-btn bu-btn-primary" on:click={beginStory}>Begin Statement</button>
-					<a class="bu-btn" href="/builder">Open a new file (Builder)</a>
-					<a class="bu-btn" href="/settings">Reporting preferences</a>
-				</div>
+		<section class="mo-sticky story-brief" aria-labelledby="sec-how">
+			<h2 class="mo-sticky-title" id="sec-how">How the stay works</h2>
+			<ul>
+				{#if isNoVacancies}
+					<li>Each turn the AI writes one scene of Sydney's morning. You pick what she does (keys 1, 2, 3).</li>
+					<li>Every choice posts to her guest folio: who sees it, who fights her, how tired she gets.</li>
+					<li>There are four ways to check out. Most of them still leave her the bill.</li>
+				{:else}
+					{#each presentation.storyBriefItems as item}
+						<li>{item}</li>
+					{/each}
+				{/if}
+			</ul>
+			<div class="mo-actions">
+				<button class="mo-key-btn" on:click={beginStory}>
+					{isNoVacancies ? 'Unlock Room 6' : 'Begin Story'}
+				</button>
+				<a class="mo-link-btn" href="/builder">Write your own story</a>
+				<a class="mo-link-btn" href="/settings">Settings</a>
 			</div>
 		</section>
+	</div>
 
-		<footer class="bu-fine-print" data-testid="home-readiness">
-			<div class="bu-fine-head">
-				<p><strong>Bureau systems status.</strong> Disclosure required. Nobody reads it.</p>
-				<button class="bu-btn bu-btn-sm" on:click={loadReadiness} disabled={readinessLoading}>
-					{readinessLoading ? 'Re-pulling...' : 'Re-pull status'}
+		<footer class="mo-desk-status" data-testid="home-readiness">
+			<div class="mo-desk-head">
+				<p><strong>Front desk status.</strong> For whoever is running the night shift.</p>
+				<button class="mo-link-btn mo-link-btn-sm" on:click={loadReadiness} disabled={readinessLoading}>
+					{readinessLoading ? 'Checking...' : 'Check again'}
 				</button>
 			</div>
 			{#if readinessError}
 				<p class="error-banner">{readinessError}</p>
 			{:else if !readiness}
-				<p>Pulling system status...</p>
+				<p>Checking the desk...</p>
 			{:else}
 				<p data-testid="home-readiness-summary">
 					<strong>{readiness.status.toUpperCase()}</strong>
@@ -288,5 +263,4 @@
 				{/if}
 			{/if}
 		</footer>
-	</article>
 </div>

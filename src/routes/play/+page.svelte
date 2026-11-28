@@ -6,10 +6,10 @@
 	import type { Scene, StoryThreads } from '$lib/contracts';
 	import { getSafeActiveStoryCartridge } from '$lib/stories';
 
-	// The ledger and identity lines describe No Vacancies' threads; other cartridges get neutral copy.
+	// The folio and room details describe No Vacancies' threads; other cartridges get neutral copy.
 	const activeStory = getSafeActiveStoryCartridge();
 	const isNoVacancies = activeStory?.id === 'no-vacancies';
-	const subject = isNoVacancies ? 'Sydney' : (activeStory?.title ?? 'subject');
+	const roomName = isNoVacancies ? 'Room 6' : (activeStory?.title ?? 'Story');
 
 	let scene: Scene | null = null;
 	let isProcessing = false;
@@ -89,24 +89,23 @@
 		}
 	}
 
-	// Story threads rendered as account balances. Scales mirror the translation tables in
+	// Story threads posted as lines on the guest folio. Scales mirror the translation tables in
 	// stories/no-vacancies/context.ts (0-3 for most, 0-5 for exhaustion).
-	interface LedgerLine {
+	interface FolioLine {
 		label: string;
 		value: number;
 		max: number;
 		note: string;
-		red?: boolean;
 	}
 
-	function ledgerLines(t: StoryThreads): LedgerLine[] {
+	function folioLines(t: StoryThreads): FolioLine[] {
 		return [
-			{ label: 'Sees it clearly', value: t.sydneyRealization, max: 3, note: 'Sydney: "can\'t" vs "won\'t"' },
-			{ label: 'Oswaldo notices', value: t.oswaldoAwareness, max: 3, note: 'Labor recognized as labor' },
-			{ label: 'Oswaldo friction', value: t.oswaldoConflict, max: 3, note: 'Arguments on file', red: true },
-			{ label: 'Trina friction', value: t.trinaTension, max: 3, note: 'Floor-space dispute', red: true },
-			{ label: 'Dex relaying', value: t.dexTriangulation, max: 3, note: 'Confidences resold', red: true },
-			{ label: 'Exhaustion', value: t.exhaustionLevel, max: 5, note: 'Interest on every interaction', red: true }
+			{ label: 'She sees it clearly', value: t.sydneyRealization, max: 3, note: '"can\'t" vs "won\'t"' },
+			{ label: 'Oswaldo notices', value: t.oswaldoAwareness, max: 3, note: 'her work, as work' },
+			{ label: 'Fights with Oswaldo', value: t.oswaldoConflict, max: 3, note: 'posted to the room' },
+			{ label: 'Trouble with Trina', value: t.trinaTension, max: 3, note: 'floor space, snack cakes' },
+			{ label: 'Dex repeating things', value: t.dexTriangulation, max: 3, note: 'her secrets, resold' },
+			{ label: 'Exhaustion', value: t.exhaustionLevel, max: 5, note: 'interest on every favor' }
 		];
 	}
 
@@ -120,42 +119,52 @@
 </script>
 
 {#if !scene}
-	<section class="bu-paper bu-pending">
+	<section class="mo-waiting">
 		{#if error}
-			<p class="bu-doc-kicker">File frozen</p>
-			<h2 class="bu-doc-title">Consumer Statement</h2>
-			<p class="bu-doc-sub">
-				The bureau could not reach its narrator, so no statement can be taken. Nothing on the file
-				was changed.
-			</p>
-			<p class="error-banner">{error}</p>
-			<div class="bu-statement-actions">
-				<a class="bu-btn bu-btn-sm" href="/settings">Reporting preferences</a>
-				<a class="bu-btn bu-btn-sm" href="/debug">Audit log</a>
+			<div class="mo-hanger" aria-hidden="true">
+				<span class="mo-hanger-hole"></span>
+				<span class="mo-hanger-text">Do not disturb</span>
+			</div>
+			<div>
+				<p class="mo-kicker">{roomName} · nobody's answering</p>
+				<h2 class="mo-title">{roomName}</h2>
+				<p class="mo-sub">
+					The story couldn't get through the door, so no scene was written. Nothing in the room
+					changed.
+				</p>
+				<p class="error-banner">{error}</p>
+				<div class="mo-actions">
+					<a class="mo-link-btn" href="/settings">Settings</a>
+					<a class="mo-link-btn" href="/debug">Debug log</a>
+				</div>
 			</div>
 		{:else}
-			<p class="bu-doc-kicker">File No. NV-0647</p>
-			<h2 class="bu-doc-title">Consumer Statement</h2>
-			<ul class="bu-pending-lines" aria-live="polite">
-				<li>Pulling report</li>
-				<li>Verifying identity: {isNoVacancies ? 'Sydney, 44' : subject}</li>
-				<li>Writing the next scene<span class="bu-cursor" aria-hidden="true"></span></li>
-			</ul>
+			<div>
+				<p class="mo-kicker">{roomName}</p>
+				<h2 class="mo-title">{roomName}</h2>
+				<ul class="mo-waiting-lines" aria-live="polite">
+					{#if isNoVacancies}
+						<li>6:47 AM.</li>
+						<li>Three phones buzzing on the nightstand.</li>
+					{/if}
+					<li>Writing the next scene<span class="mo-cursor" aria-hidden="true"></span></li>
+				</ul>
+			</div>
 		{/if}
 	</section>
 {:else}
-	<article class="bu-paper" data-testid="play-command-deck">
-		<header class="bu-doc-head">
+	<article class="mo-room" data-testid="play-command-deck">
+		<header class="mo-room-head">
 			<div>
-				<p class="bu-doc-kicker">File No. NV-0647 · Consumer: {subject}</p>
-				<h2 class="bu-doc-title">Consumer Statement</h2>
-				<p class="bu-doc-sub">Reporting period {sceneCount}. Pick one response for the record.</p>
+				<p class="mo-kicker">{isNoVacancies ? 'Room 6 · daily rate, due by 11' : roomName}</p>
+				<h2 class="mo-title">{roomName}</h2>
+				<p class="mo-sub">Pick what happens next · scene {sceneCount}</p>
 			</div>
-			<div class="bu-statement-actions">
-				<button class="bu-btn bu-btn-sm" on:click={restartRun} disabled={isProcessing}>
-					Void &amp; reopen file
+			<div class="mo-actions">
+				<button class="mo-link-btn mo-link-btn-sm" on:click={restartRun} disabled={isProcessing}>
+					Start the day over
 				</button>
-				<a class="bu-btn bu-btn-sm" href="/debug">Audit log</a>
+				<a class="mo-link-btn mo-link-btn-sm" href="/debug">Debug log</a>
 			</div>
 		</header>
 
@@ -163,45 +172,51 @@
 			<p class="error-banner">{error}</p>
 		{/if}
 
-		<div class="bu-play">
-			<div class="bu-play-main">
-				<figure class="bu-exhibit">
-					<img src={imagePath()} alt="Exhibit for reporting period {sceneCount}{isNoVacancies ? ': the motel room' : ''}" />
-					<span class="bu-exhibit-tag">Exhibit {sceneCount}</span>
-					<figcaption>
-						<span>Period {sceneCount}</span>
-						<span data-testid="mode-pill">AI-written record</span>
+		<div class="mo-room-grid">
+			<div class="mo-room-main">
+				<figure class="mo-tv">
+					<div class="mo-tv-screen">
+						<img src={imagePath()} alt="Scene {sceneCount}{isNoVacancies ? ': the motel room' : ''}" />
+					</div>
+					<figcaption class="mo-tv-caption">
+						<span>CH {String(sceneCount).padStart(2, '0')}</span>
+						<span data-testid="mode-pill">AI-written</span>
 					</figcaption>
 				</figure>
 
-				<div class="scene-text">{scene.sceneText}</div>
+				<div class="mo-notepad">
+					<p class="mo-letterhead" aria-hidden="true">
+						{isNoVacancies ? 'No Vacancies Motor Inn · Room 6' : roomName}
+					</p>
+					<div class="scene-text">{scene.sceneText}</div>
+				</div>
 
 				{#if showLessons && scene.lessonId}
-					<section class="bu-remark-card">
-						<p class="bu-remark-title">
-							Bureau remark #{scene.lessonId}{#if lessonDetails}: {lessonDetails.title}{/if}
+					<aside class="mo-under-door" aria-label="Note under the door">
+						<p class="mo-under-door-title">
+							Slipped under the door · #{scene.lessonId}{#if lessonDetails}: {lessonDetails.title}{/if}
 						</p>
 						{#if lessonDetails}
-							<p class="bu-remark-quote">{lessonDetails.quote}</p>
-							<p class="bu-remark-body">{lessonDetails.insight}</p>
+							<p class="mo-under-door-quote">{lessonDetails.quote}</p>
+							<p class="mo-under-door-body">{lessonDetails.insight}</p>
 						{/if}
-					</section>
+					</aside>
 				{/if}
 
 				{#if scene.choices.length === 0}
-					<div class="bu-statement-actions">
-						<a class="bu-btn bu-btn-primary" href="/ending">Read final report</a>
+					<div class="mo-actions">
+						<a class="mo-key-btn" href="/ending">Go to checkout</a>
 					</div>
 				{:else}
-					<section class="bu-responses" aria-labelledby="responses-head">
-						<div class="bu-responses-head">
-							<span id="responses-head">Consumer response</span>
+					<section class="mo-choices" aria-labelledby="choices-head">
+						<div class="mo-choices-head">
+							<span id="choices-head">What she does next</span>
 							<span>Keys 1 / 2 / 3</span>
 						</div>
-						<div class="bu-responses-list">
+						<div class="mo-choices-list">
 							{#each scene.choices as choice, index}
 								<button
-									class="choice-btn"
+									class="choice-btn mo-fob-choice mo-fob-{index}"
 									on:click={() => triggerChoiceByIndex(index)}
 									disabled={isProcessing}
 								>
@@ -211,50 +226,60 @@
 							{/each}
 						</div>
 						{#if isProcessing}
-							<p class="bu-fine" aria-live="polite">Posting response to file. Writing the next scene...</p>
+							<p class="mo-small" aria-live="polite">Writing the next scene...</p>
 						{/if}
 					</section>
 				{/if}
 			</div>
 
 			{#if threads && isNoVacancies}
-				<aside class="bu-ledger" aria-label="Account balances">
-					<p class="bu-ledger-head">Balances · Period {sceneCount}</p>
-					{#each ledgerLines(threads) as line}
-						<div class="bu-ledger-row">
-							<div class="bu-ledger-row-top">
-								<span>{line.label}</span>
-								<span>{clamp(line.value, line.max)} / {line.max}</span>
-							</div>
-							<div class="bu-meter" class:bu-meter-red={line.red} aria-hidden="true">
-								{#each Array(line.max) as _, i}
-									<i class:on={i < clamp(line.value, line.max)}></i>
-								{/each}
-							</div>
-							<p class="bu-ledger-note">{line.note}</p>
+				<aside class="mo-folio" aria-label="Guest folio">
+					<p class="mo-folio-head">
+						<span>Guest folio</span>
+						<span>Room 6 · No. 0647</span>
+					</p>
+					<p class="mo-folio-guest">Guest: Sydney · Scene {sceneCount}</p>
+					{#each folioLines(threads) as line}
+						<div class="mo-folio-row">
+							<span class="mo-folio-label">{line.label}</span>
+							<span
+								class="mo-tally"
+								class:mo-tally-full={clamp(line.value, line.max) === 5}
+								class:mo-tally-zero={clamp(line.value, line.max) === 0}
+								role="img"
+								aria-label="{clamp(line.value, line.max)} of {line.max}"
+							>
+								{#each Array(clamp(line.value, line.max)) as _}<i></i>{/each}
+							</span>
+							<span class="mo-folio-note">{line.note}</span>
 						</div>
 					{/each}
-					<div class="bu-ledger-row">
-						<div class="bu-ledger-row-top">
-							<span>Rent ($65 by 11 AM)</span>
-							<span>{threads.moneyResolved ? 'Paid' : 'Open'}</span>
-						</div>
-						<p class="bu-ledger-note">
-							{threads.moneyResolved ? 'Paid by Sydney. Reported under someone else.' : '$47 on hand. Clock says 6:47.'}
-						</p>
+					<div class="mo-folio-total">
+						<span>Daily rate, due 11:00 AM</span>
+						<span>$65.00</span>
+						{#if threads.moneyResolved}
+							<span>Paid</span>
+							<span class="mo-pen">by Sydney</span>
+						{:else}
+							<span>On hand</span>
+							<span>$47.00</span>
+							<span><strong>Balance due</strong></span>
+							<span><strong>$18.00</strong></span>
+						{/if}
 					</div>
-					<div class="bu-ledger-foot">
-						<strong>Boundaries on record:</strong>
+					<div class="mo-folio-rules">
+						<strong>House rules she set:</strong>
 						{#if threads.boundariesSet.length}
 							<ul>
 								{#each threads.boundariesSet as boundary}
-									<li>{boundary}</li>
+									<li class="mo-pen">{boundary}</li>
 								{/each}
 							</ul>
 						{:else}
 							none yet.
 						{/if}
 					</div>
+					<p class="mo-folio-sign">Guest signature <span aria-hidden="true"></span></p>
 				</aside>
 			{/if}
 		</div>
