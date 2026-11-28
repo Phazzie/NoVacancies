@@ -1385,3 +1385,8 @@ body::before {
 		transition: none;
 	}
 }
+
+/* Non-NV cartridges put their support copy on the register's light paper. */
+.mo-register .mo-sub {
+	color: var(--mo-ink);
+}
